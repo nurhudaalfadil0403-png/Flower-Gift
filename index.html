@@ -1,62 +1,276 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>For Someone Special 🌷</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Someone Special ♡</title>
 
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-    body {
-      background: #080910;
-      color: white;
-      font-family: Georgia, serif;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-    }
+body {
+  background: #020104;
+  color: white;
+  font-family: Georgia, serif;
+  overflow: hidden;
+}
 
-    .welcome {
-      padding: 25px;
-    }
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 
-    h1 {
-      color: #ffd6e8;
-      margin-bottom: 15px;
-      font-size: 36px;
-    }
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #020104;
+  text-align: center;
+  transition: opacity 1.5s;
+}
 
-    p {
-      color: #d5bdcb;
-      margin-bottom: 30px;
-    }
+#intro h1 {
+  color: #ffd1e4;
+  font-size: 30px;
+  margin-bottom: 15px;
+}
 
-    button {
-      background: #d879a5;
-      border: none;
-      border-radius: 30px;
-      padding: 14px 28px;
-      color: white;
-      font-size: 14px;
-    }
-  </style>
+#intro p {
+  color: #c9a9bb;
+  margin-bottom: 30px;
+  font-size: 14px;
+}
+
+button {
+  border: 1px solid #ef8bb8;
+  color: white;
+  background: #8c315d;
+  padding: 14px 28px;
+  border-radius: 30px;
+  letter-spacing: 2px;
+}
+
+#message {
+  position: fixed;
+  bottom: 25px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: #eebbd3;
+  font-size: 12px;
+  letter-spacing: 2px;
+  opacity: 0;
+  transition: 2s;
+}
+</style>
 </head>
 
 <body>
 
-  <div class="welcome">
-    <h1>For Someone Special ♡</h1>
-    <p>A little surprise, made with love.</p>
-    <button>OPEN YOUR GIFT ♡</button>
-  </div>
+<canvas id="canvas"></canvas>
+
+<div id="intro">
+  <h1>For Someone Special ♡</h1>
+  <p>A little surprise, made with love.</p>
+  <button onclick="startGift()">OPEN YOUR GIFT ♡</button>
+</div>
+
+<div id="message">
+  MADE WITH LOVE ♡
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let W, H, particles = [];
+let started = false;
+let progress = 0;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+window.addEventListener("resize", resize);
+resize();
+
+const colors = [
+  "#ffb7d5",
+  "#f45c9b",
+  "#d82d79",
+  "#ffffff",
+  "#e9b9c9",
+  "#526e43",
+  "#263d2c",
+  "#f1c76c"
+];
+
+const characters = "✿♡✧·*+:;.";
+
+function addParticle(x, y, color) {
+  particles.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    tx: x,
+    ty: y,
+    color: color,
+    char: characters[Math.floor(Math.random()*characters.length)],
+    size: 5 + Math.random()*3,
+    speed: 0.018 + Math.random()*0.025,
+    phase: Math.random()*6.28
+  });
+}
+
+function ellipse(x, y, rx, ry, color, count) {
+  for(let i=0;i<count;i++) {
+    let a = Math.random()*Math.PI*2;
+    let r = Math.sqrt(Math.random());
+    addParticle(
+      x + Math.cos(a)*rx*r,
+      y + Math.sin(a)*ry*r,
+      color
+    );
+  }
+}
+
+function makeBouquet() {
+  particles = [];
+
+  let cx = W/2;
+  let cy = H*0.39;
+  let scale = Math.min(W/390, H/650);
+
+  // Pembungkus buket
+  for(let i=0;i<2500;i++) {
+    let t = Math.random();
+    let y = cy + 125*scale + t*190*scale;
+    let width = (35 + t*90)*scale;
+    let x = cx + (Math.random()*2-1)*width;
+
+    addParticle(
+      x,
+      y,
+      Math.random()>.5 ? "#d88da9" : "#f0c0d0"
+    );
+  }
+
+  // Pita buket
+  ellipse(cx,cy+310*scale,32*scale,12*scale,"#f5cbdc",300);
+  ellipse(cx-30*scale,cy+305*scale,20*scale,9*scale,"#e58baa",150);
+  ellipse(cx+30*scale,cy+305*scale,20*scale,9*scale,"#e58baa",150);
+
+  // Daun
+  for(let i=0;i<8;i++) {
+    let x = cx + (Math.random()-.5)*170*scale;
+    let y = cy + (Math.random()-.5)*90*scale;
+    ellipse(x,y,23*scale,12*scale,"#34523a",100);
+  }
+
+  // Mawar
+  function rose(x,y,r) {
+    for(let layer=0;layer<5;layer++) {
+      let radius = r*(1-layer*.14);
+      let petals = 5+layer;
+      for(let p=0;p<petals;p++) {
+        let a = p/petals*Math.PI*2 + layer*.5;
+        ellipse(
+          x+Math.cos(a)*radius*.38,
+          y+Math.sin(a)*radius*.38,
+          radius*.48,
+          radius*.34,
+          layer%2 ? "#e44d89" : "#b82d65",
+          70
+        );
+      }
+    }
+    ellipse(x,y,r*.18,r*.18,"#f5c1d4",90);
+  }
+
+  rose(cx-60*scale,cy-40*scale,48*scale);
+  rose(cx+35*scale,cy-55*scale,45*scale);
+  rose(cx+5*scale,cy+15*scale,43*scale);
+
+  // Bunga lily
+  function lily(x,y,r) {
+    for(let p=0;p<6;p++) {
+      let a = p*Math.PI/3;
+      ellipse(
+        x+Math.cos(a)*r*.48,
+        y+Math.sin(a)*r*.48,
+        r*.36,
+        r*.24,
+        "#f17da9",
+        130
+      );
+    }
+    ellipse(x,y,8*scale,8*scale,"#fff0d0",80);
+    ellipse(x,y,4*scale,4*scale,"#e8a73b",30);
+  }
+
+  lily(cx-100*scale,cy+5*scale,35*scale);
+  lily(cx+95*scale,cy+5*scale,35*scale);
+  lily(cx+5*scale,cy-110*scale,36*scale);
+  lily(cx-5*scale,cy+75*scale,30*scale);
+
+  // Karakter tambahan untuk detail
+  for(let i=0;i<900;i++) {
+    let a = Math.random()*Math.PI*2;
+    let r = Math.random()*125*scale;
+    addParticle(
+      cx+Math.cos(a)*r,
+      cy+Math.sin(a)*r,
+      colors[Math.floor(Math.random()*colors.length)]
+    );
+  }
+}
+
+function startGift() {
+  if(started) return;
+  started = true;
+
+  document.getElementById("intro").style.opacity = "0";
+  setTimeout(()=>{
+    document.getElementById("intro").style.display = "none";
+  },1500);
+
+  makeBouquet();
+  document.getElementById("message").style.opacity = "1";
+  animate();
+}
+
+function animate() {
+  ctx.clearRect(0,0,W,H);
+
+  progress = Math.min(1,progress+.006);
+
+  particles.forEach(p=>{
+    p.x += (p.tx-p.x)*p.speed;
+    p.y += (p.ty-p.y)*p.speed;
+
+    let shimmer = Math.sin(Date.now()*.003+p.phase);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = .65+shimmer*.25;
+    ctx.font = `${p.size}px monospace`;
+    ctx.fillText(p.char,p.x,p.y);
+
+  });
+
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animate);
+}
+</script>
 
 </body>
 </html>
-
